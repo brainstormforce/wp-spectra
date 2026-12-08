@@ -4,7 +4,17 @@ import renderSVG from '@Controls/renderIcon';
 import { RichText, useInnerBlocksProps, useBlockProps } from '@wordpress/block-editor';
 import { __ } from '@wordpress/i18n';
 import { useLayoutEffect, memo } from '@wordpress/element';
+import { innerBlockTemplateProps } from '@Controls/inner-block-template';
 import styles from './editor.lazy.scss';
+
+export const INLINE_NOTICE_TEMPLATE = [
+	[
+		'core/paragraph',
+		{
+			content: '',
+		},
+	],
+];
 
 const Render = ( props ) => {
 	// Add and remove the CSS on the drop and remove of the component.
@@ -17,7 +27,7 @@ const Render = ( props ) => {
 
 	// Setup the attributes
 	const {
-		attributes: { block_id, icon, noticeTitle, noticeContent, noticeDismiss, noticeAlignment, headingTag },
+		attributes: { block_id, icon, noticeTitle, noticeDismiss, noticeAlignment, headingTag },
 		setAttributes,
 		className,
 		deviceType
@@ -31,14 +41,7 @@ const Render = ( props ) => {
 
 	const innerBlockOptions = {
 		allowedBlocks: ['core/paragraph'],
-		template: [
-			[
-				'core/paragraph',
-				{
-					content: noticeContent,
-				},
-			],
-		],
+		...innerBlockTemplateProps( INLINE_NOTICE_TEMPLATE ),
 		templateLock: false,
 		renderAppender: false
 	};

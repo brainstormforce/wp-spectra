@@ -7,12 +7,46 @@ import { useLayoutEffect, memo, useEffect } from '@wordpress/element';
 import styles from './editor.lazy.scss';
 import { getFallbackNumber } from '@Controls/getAttributeFallback';
 import getImageHeightWidth from '@Controls/getImageHeightWidth';
+import { innerBlockTemplateProps } from '@Controls/inner-block-template';
 
 var ALLOWED_BLOCKS = [ 'uagb/how-to-step' ]; // eslint-disable-line no-var
 
 if ( 'yes' === uagb_blocks_info.uagb_old_user_less_than_2 ) {
 	ALLOWED_BLOCKS = [ 'uagb/info-box', 'uagb/how-to-step' ];
 }
+
+export const HOW_TO_TEMPLATE = [
+	[
+		'uagb/how-to-step',
+		{
+			name: 'Step 1',
+			description: __(
+				'Click here to change this text. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut elit tellus, luctus nec ullamcorper mattis, pulvinar dapibus leo.',
+				'ultimate-addons-for-gutenberg'
+			),
+		},
+	],
+	[
+		'uagb/how-to-step',
+		{
+			name: 'Step 2',
+			description: __(
+				'Click here to change this text. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut elit tellus, luctus nec ullamcorper mattis, pulvinar dapibus leo.',
+				'ultimate-addons-for-gutenberg'
+			),
+		},
+	],
+	[
+		'uagb/how-to-step',
+		{
+			name: 'Step 3',
+			description: __(
+				'Click here to change this text. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut elit tellus, luctus nec ullamcorper mattis, pulvinar dapibus leo.',
+				'ultimate-addons-for-gutenberg'
+			),
+		},
+	],
+];
 
 const Render = ( props ) => {
 	// Add and remove the CSS on the drop and remove of the component.
@@ -160,39 +194,6 @@ const Render = ( props ) => {
 	const minsValue = getFallbackNumber( timeInMins, 'timeInMins', blockName )
 		? getFallbackNumber( timeInMins, 'timeInMins', blockName )
 		: time;
-
-	const getStepAsChild = [
-		[
-			'uagb/how-to-step',
-			{
-				name: 'Step 1',
-				description: __(
-					'Click here to change this text. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut elit tellus, luctus nec ullamcorper mattis, pulvinar dapibus leo.',
-					'ultimate-addons-for-gutenberg'
-				),
-			},
-		],
-		[
-			'uagb/how-to-step',
-			{
-				name: 'Step 2',
-				description: __(
-					'Click here to change this text. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut elit tellus, luctus nec ullamcorper mattis, pulvinar dapibus leo.',
-					'ultimate-addons-for-gutenberg'
-				),
-			},
-		],
-		[
-			'uagb/how-to-step',
-			{
-				name: 'Step 3',
-				description: __(
-					'Click here to change this text. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut elit tellus, luctus nec ullamcorper mattis, pulvinar dapibus leo.',
-					'ultimate-addons-for-gutenberg'
-				),
-			},
-		],
-	];
 
 	//Time Labels
 	const yearLabel =
@@ -443,7 +444,7 @@ const Render = ( props ) => {
 				onSplit={ splitBlock }
 				onRemove={ () => onReplace( [] ) }
 			/>
-			<InnerBlocks template={ getStepAsChild } allowedBlocks={ ALLOWED_BLOCKS } />
+			<InnerBlocks { ...innerBlockTemplateProps( HOW_TO_TEMPLATE ) } allowedBlocks={ ALLOWED_BLOCKS } />
 		</div>
 	);
 };

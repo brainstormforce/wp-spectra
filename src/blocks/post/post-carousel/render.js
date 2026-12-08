@@ -13,6 +13,7 @@ import { createBlock } from '@wordpress/blocks';
 import { Placeholder, Button, Tip, Spinner } from '@wordpress/components';
 
 import { InnerBlocks } from '@wordpress/block-editor';
+import { dynamicInnerBlockTemplateProps } from '@Controls/inner-block-template';
 import styles from '.././editor.lazy.scss';
 
 const Render = ( props ) => {
@@ -53,7 +54,10 @@ const Render = ( props ) => {
 		};
 
 		const InnerBlockProps = {
-			template: attributes.layoutConfig,
+			// layoutConfig is a per-instance template (each block's saved layout order), so
+			// it is passed on every WP version. The WP 7.2 static block-type template cannot
+			// represent it - see `dynamicInnerBlockTemplateProps` in @Controls/inner-block-template.
+			...dynamicInnerBlockTemplateProps( attributes.layoutConfig ),
 			templateLock: false,
 			allowedBlocks: Object.keys( getBlockMap( 'uagb/post-grid' ) ),
 		};

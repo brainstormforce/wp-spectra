@@ -15,7 +15,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Gutenberg_Templates\Inc\Traits\Instance;
 use Gutenberg_Templates\Inc\Api\Api_Base;
-use Gutenberg_Templates\Inc\Importer\Plugin;
 /**
  * Settings
  *
@@ -161,12 +160,11 @@ class Settings extends Api_Base {
 
 			$status = update_option( 'ast_block_templates_ai_settings', $settings );
 
-			$blocks = Plugin::instance()->get_all_blocks();
-
+			// The library is not returned here: loading it all at once can exhaust PHP memory.
+			// The client reloads it through the paged /blocks endpoint instead.
 			$response = new \WP_REST_Response(
 				array(
 					'success' => $status,
-					'blocks'  => $blocks,
 				)
 			);
 

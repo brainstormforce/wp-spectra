@@ -12,10 +12,12 @@ import { __ } from '@wordpress/i18n';
 import { registerBlockType } from '@wordpress/blocks';
 import PreviewImage from '@Controls/previewImage';
 import { applyFilters } from '@wordpress/hooks';
+import { HOW_TO_TEMPLATE } from './render';
+import { withBlockTypeTemplate } from '@Controls/inner-block-template';
 import addCommonDataToSpectraBlocks from '@Controls/addCommonDataToSpectraBlocks';
 let howToCommonData = {};
 howToCommonData = applyFilters( 'uagb/how-to', addCommonDataToSpectraBlocks( howToCommonData ) );
-registerBlockType( 'uagb/how-to', {
+registerBlockType( 'uagb/how-to', withBlockTypeTemplate( {
 	...howToCommonData,
 	apiVersion: 3,
 	title: __( 'How To', 'ultimate-addons-for-gutenberg' ),
@@ -35,4 +37,4 @@ registerBlockType( 'uagb/how-to', {
 	edit: ( props ) => ( props.attributes.isPreview ? <PreviewImage image="how-to" /> : <Edit { ...props } /> ),
 	save,
 	deprecated,
-} );
+}, HOW_TO_TEMPLATE ) );

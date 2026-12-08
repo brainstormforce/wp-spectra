@@ -4,10 +4,11 @@
 
 import classnames from 'classnames';
 import shapes from './shapes';
-import { useMemo, memo } from '@wordpress/element';
+import { memo, useMemo } from '@wordpress/element';
 
 const ALLOWED_BLOCKS = [ 'uagb/column' ];
 import { InnerBlocks, useBlockProps } from '@wordpress/block-editor';
+import { dynamicInnerBlockTemplateProps } from '@Controls/inner-block-template';
 
 const Render = ( props ) => {
 
@@ -34,6 +35,10 @@ const Render = ( props ) => {
 		block_id,
 	} = attributes;
 
+	// Build the inner block template from the per-instance `columns` count. This is dynamic (each
+	// block can have a different number of columns), so it is passed on every WP version via
+	// dynamicInnerBlockTemplateProps - a static WP 7.2 block-type template would force every Columns
+	// block to a fixed count and, with templateLock="all", trim away the extra saved columns.
 	const getColumnsTemplate = useMemo( () => {
 		const childColumns = [];
 
@@ -125,7 +130,7 @@ const Render = ( props ) => {
 				</div>
 			) }
 			<div className={ classnames( 'uagb-columns__inner-wrap', `uagb-columns__columns-${ columns }` ) }>
-				<InnerBlocks template={ getColumnsTemplate } templateLock="all" allowedBlocks={ ALLOWED_BLOCKS } />
+				<InnerBlocks { ...dynamicInnerBlockTemplateProps( getColumnsTemplate ) } templateLock="all" allowedBlocks={ ALLOWED_BLOCKS } />
 			</div>
 			{ bottomDividerHtml }
 		</CustomTag>

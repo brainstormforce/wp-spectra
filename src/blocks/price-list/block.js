@@ -7,6 +7,8 @@ import Edit from './edit';
 import save from './save';
 import deprecated from './deprecated';
 import attributes from './attributes';
+import { PRICE_LIST_TEMPLATE } from './render';
+import { withBlockTypeTemplate } from '@Controls/inner-block-template';
 import './style.scss';
 
 import { __ } from '@wordpress/i18n';
@@ -50,7 +52,7 @@ const withPriceList = createHigherOrderComponent( ( BlockEdit ) => {
 import addCommonDataToSpectraBlocks from '@Controls/addCommonDataToSpectraBlocks';
 let priceListCommonData = {};
 priceListCommonData = applyFilters( 'uagb/restaurant-menu', addCommonDataToSpectraBlocks( priceListCommonData ) );
-registerBlockType( 'uagb/restaurant-menu', {
+registerBlockType( 'uagb/restaurant-menu', withBlockTypeTemplate( {
 	...priceListCommonData,
 	apiVersion: 3,
 	// Block name. Block names must be string that contains a namespace prefix. Example: my-plugin/my-custom-block.
@@ -67,5 +69,5 @@ registerBlockType( 'uagb/restaurant-menu', {
 	edit: ( props ) => ( props.attributes.isPreview ? <PreviewImage image="price-list" /> : <Edit { ...props } /> ),
 	save,
 	deprecated,
-} );
+}, PRICE_LIST_TEMPLATE ) );
 addFilter( 'editor.BlockEdit', 'uagb/restaurant-menu', withPriceList );

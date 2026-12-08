@@ -959,12 +959,11 @@ body.spectra-wp-gte-7-0 {
 }
 
 /* Spectra Page Level Settings */
-.is-pressed .spectra-page-settings-button path {
-	fill: #fff;
-}
-
-.spectra-page-settings-button:hover path {
-	fill: #007cba;
+/* Match sibling menu items (e.g. AI Assistant): the icon follows the current text
+   colour - neutral in the menu, white when the item is highlighted, active in the
+   toolbar. This also gives the icon a default fill (the SVG itself is fill: none). */
+.spectra-page-settings-button path {
+	fill: currentColor;
 }
 
 /* Spectra Sidebar Settings Notice */

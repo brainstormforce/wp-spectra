@@ -44,12 +44,14 @@ const withcontentTimeline = createHigherOrderComponent( ( BlockEdit ) => {
 }, 'withcontentTimeline' );
 
 import addCommonDataToSpectraBlocks from '@Controls/addCommonDataToSpectraBlocks';
+import { withBlockTypeTemplate } from '@Controls/inner-block-template';
+import { TIMELINE_TEMPLATE } from './render';
 let contentTimelineCommonData = {};
 contentTimelineCommonData = applyFilters(
 	'uagb/content-timeline',
 	addCommonDataToSpectraBlocks( contentTimelineCommonData )
 );
-registerBlockType( 'uagb/content-timeline', {
+registerBlockType( 'uagb/content-timeline', withBlockTypeTemplate( {
 	...contentTimelineCommonData,
 	apiVersion: 3,
 	// Block name. Block names must be string that contains a namespace prefix. Example: my-plugin/my-custom-block.
@@ -71,6 +73,6 @@ registerBlockType( 'uagb/content-timeline', {
 		props.attributes.isPreview ? <PreviewImage image="content-timeline" /> : <Edit { ...props } />,
 	save,
 	deprecated,
-} );
+}, TIMELINE_TEMPLATE ) );
 
 addFilter( 'editor.BlockEdit', 'uagb/content-timeline', withcontentTimeline );

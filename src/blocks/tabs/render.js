@@ -7,10 +7,14 @@ import { InnerBlocks, RichText, useBlockProps } from '@wordpress/block-editor';
 import { Tooltip, Dashicon } from '@wordpress/components';
 import { createBlock } from '@wordpress/blocks';
 import { select, dispatch } from '@wordpress/data';
+import { innerBlockTemplateProps } from '@Controls/inner-block-template';
 const { updateBlockAttributes, insertBlock, removeBlock } = ! wp.blockEditor
 	? dispatch( 'core/editor' )
 	: dispatch( 'core/block-editor' );
 const { getBlockOrder } = ! wp.blockEditor ? select( 'core/editor' ) : select( 'core/block-editor' );
+
+// Shared InnerBlocks template (declared in block settings on WP 7.2+; see block.js).
+export const TABS_TEMPLATE = [ [ 'uagb/tabs-child' ], [ 'uagb/tabs-child' ], [ 'uagb/tabs-child' ] ];
 const Render = ( props ) => {
 	// Add and remove the CSS on the drop and remove of the component.
 	useLayoutEffect( () => {
@@ -234,7 +238,7 @@ const Render = ( props ) => {
 				</ul>
 				<div className="uagb-tabs__body-wrap">
 					<InnerBlocks
-						template={ [ [ 'uagb/tabs-child' ], [ 'uagb/tabs-child' ], [ 'uagb/tabs-child' ] ] }
+						{ ...innerBlockTemplateProps( TABS_TEMPLATE ) }
 						templateLock={ false }
 						allowedBlocks={ [ 'uagb/tabs-child' ] }
 						renderAppender={ false }

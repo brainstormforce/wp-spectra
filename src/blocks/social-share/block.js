@@ -9,6 +9,8 @@ import attributes from './attributes';
 import Edit from './edit';
 import save from './save';
 import deprecated from './deprecated';
+import { SOCIAL_SHARE_TEMPLATE } from './render';
+import { withBlockTypeTemplate } from '@Controls/inner-block-template';
 import { __ } from '@wordpress/i18n';
 import { registerBlockType } from '@wordpress/blocks';
 import PreviewImage from '@Controls/previewImage';
@@ -16,7 +18,7 @@ import { applyFilters } from '@wordpress/hooks';
 import addCommonDataToSpectraBlocks from '@Controls/addCommonDataToSpectraBlocks';
 let socialShareCommonData = {};
 socialShareCommonData = applyFilters( 'uagb/social-share', addCommonDataToSpectraBlocks( socialShareCommonData ) );
-registerBlockType( 'uagb/social-share', {
+registerBlockType( 'uagb/social-share', withBlockTypeTemplate( {
 	...socialShareCommonData,
 	apiVersion: 3,
 	title: __( 'Social Share', 'ultimate-addons-for-gutenberg' ),
@@ -37,4 +39,4 @@ registerBlockType( 'uagb/social-share', {
 	save,
 	transform,
 	deprecated,
-} );
+}, SOCIAL_SHARE_TEMPLATE ) );

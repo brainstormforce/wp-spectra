@@ -6,6 +6,8 @@ import UAGB_Block_Icons from '@Controls/block-icons';
 import save from './save';
 import attributes from './attributes';
 import Edit from './edit';
+import { getSliderChildTemplate } from './render';
+import { withBlockTypeTemplate } from '@Controls/inner-block-template';
 
 import { __ } from '@wordpress/i18n';
 
@@ -17,7 +19,7 @@ import { applyFilters } from '@wordpress/hooks';
 import addCommonDataToSpectraBlocks from '@Controls/addCommonDataToSpectraBlocks';
 let sliderChildCommonData = {};
 sliderChildCommonData = applyFilters( 'uagb/slider-child', addCommonDataToSpectraBlocks( sliderChildCommonData ) );
-registerBlockType( 'uagb/slider-child', {
+registerBlockType( 'uagb/slider-child', withBlockTypeTemplate( {
 	...sliderChildCommonData,
 	apiVersion: 3,
 	title: __( 'Slider Child', 'ultimate-addons-for-gutenberg' ),
@@ -34,4 +36,4 @@ registerBlockType( 'uagb/slider-child', {
 		props.attributes.isPreview ? <PreviewImage image="slider-child" isChildren={ true } /> : <Edit { ...props } />,
 	save,
 	deprecated,
-} );
+}, getSliderChildTemplate() ) );

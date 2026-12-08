@@ -4,13 +4,13 @@
 
 import classnames from 'classnames';
 import { InnerBlocks, useBlockProps } from '@wordpress/block-editor';
-import { useLayoutEffect, memo, useMemo } from '@wordpress/element';
+import { useLayoutEffect, memo } from '@wordpress/element';
+import { innerBlockTemplateProps } from '@Controls/inner-block-template';
 
 import styles from './editor.lazy.scss';
 const ALLOWED_BLOCKS = [ 'uagb/faq-child' ];
 
-const faq = [];
-const faqCount = 2;
+export const FAQ_TEMPLATE = [ [ 'uagb/faq-child' ], [ 'uagb/faq-child' ] ];
 
 const Render = ( props ) => {
 	// Add and remove the CSS on the drop and remove of the component.
@@ -23,16 +23,6 @@ const Render = ( props ) => {
 
 	const { attributes, deviceType } = props;
 	const { equalHeight, block_id } = attributes;
-
-	const getFaqChildTemplate = useMemo( () => {
-		const childFaq = [];
-
-		for ( let i = 0; i < faqCount; i++ ) {
-			childFaq.push( [ 'uagb/faq-child', faq[ i ] ] );
-		}
-
-		return childFaq;
-	}, [ faqCount, faq ] );
 
 	const equalHeightClass = equalHeight ? 'uagb-faq-equal-height' : '';
 
@@ -56,7 +46,7 @@ const Render = ( props ) => {
 			role="tablist"
 		>
 			<InnerBlocks
-				template={ getFaqChildTemplate }
+				{ ...innerBlockTemplateProps( FAQ_TEMPLATE ) }
 				templateLock={ false }
 				allowedBlocks={ ALLOWED_BLOCKS }
 				__experimentalMoverDirection={ 'vertical' }

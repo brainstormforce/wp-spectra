@@ -1,3 +1,14 @@
+v.2.4.40 - 07-December-2026
+- Fix: On WordPress 7.2, Design Library styles no longer remove spacing from the editor sidebar tabs, and the library footer checkbox now shows a white check mark.
+
+v.2.4.39 - 04-December-2026
+- Fix: Resizing the block editor no longer freezes it, as Design Library preview cards now rescale only when their own size changes and only while the library is open.
+- Fix: The Widgets screen no longer logs a "wp-editor" doing-it-wrong notice in debug mode, as the Design Library no longer loads in the widgets editors.
+
+v.2.4.38 - 25-November-2026
+- Fix: Design Library no longer runs out of PHP memory on sites with a 256 MB limit when opening it, syncing the library, or changing AI settings, as patterns now load in smaller batches.
+- Fix: Design Library patterns now bake in button and text colors on non-Astra themes, so primary buttons no longer render invisible.
+
 v.2.4.37 - 28-October-2026
 - Fix: Library sync no longer replaces saved patterns, sites or categories with empty data when the library server returns an error, so the last good copy is kept.
 

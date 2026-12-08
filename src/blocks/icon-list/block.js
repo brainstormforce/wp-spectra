@@ -15,9 +15,11 @@ import { registerBlockType } from '@wordpress/blocks';
 import PreviewImage from '@Controls/previewImage';
 import { applyFilters } from '@wordpress/hooks';
 import addCommonDataToSpectraBlocks from '@Controls/addCommonDataToSpectraBlocks';
+import { withBlockTypeTemplate } from '@Controls/inner-block-template';
+import { ICON_LIST_TEMPLATE } from './render';
 let iconListCommonData = {};
 iconListCommonData = applyFilters( 'uagb/icon-list', addCommonDataToSpectraBlocks( iconListCommonData ) );
-registerBlockType( 'uagb/icon-list', {
+registerBlockType( 'uagb/icon-list', withBlockTypeTemplate( {
 	...iconListCommonData,
 	apiVersion: 3,
 	title: __( 'Icon List', 'ultimate-addons-for-gutenberg' ),
@@ -38,4 +40,4 @@ registerBlockType( 'uagb/icon-list', {
 	save,
 	deprecated,
 	transforms,
-} );
+}, ICON_LIST_TEMPLATE ) );

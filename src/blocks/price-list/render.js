@@ -1,8 +1,16 @@
 import classnames from 'classnames';
-import { useMemo, useLayoutEffect, memo } from '@wordpress/element';
+import { useLayoutEffect, memo } from '@wordpress/element';
 import { InnerBlocks, useBlockProps } from '@wordpress/block-editor';
+import { innerBlockTemplateProps } from '@Controls/inner-block-template';
 import styles from './editor.lazy.scss';
 const ALLOWED_BLOCKS = [ 'uagb/restaurant-menu-child' ];
+
+export const PRICE_LIST_TEMPLATE = [
+	[ 'uagb/restaurant-menu-child', { id: 1 } ],
+	[ 'uagb/restaurant-menu-child', { id: 2 } ],
+	[ 'uagb/restaurant-menu-child', { id: 3 } ],
+	[ 'uagb/restaurant-menu-child', { id: 4 } ],
+];
 
 const Render = ( props ) => {
 	// Add and remove the CSS on the drop and remove of the component.
@@ -16,17 +24,7 @@ const Render = ( props ) => {
 	const { className, attributes, deviceType } = props;
 
 	// Setup the attributes.
-	const { menu_item_count, columns, tcolumns, mcolumns, block_id } = attributes;
-
-	const getPriceListTemplate = useMemo( () => {
-		const childList = [];
-
-		for ( let i = 0; i < menu_item_count; i++ ) {
-			childList.push( [ 'uagb/restaurant-menu-child', { id: i + 1 } ] );
-		}
-
-		return childList;
-	}, [ menu_item_count ] );
+	const { columns, tcolumns, mcolumns, block_id } = attributes;
 
 	const blockProps = useBlockProps( {
 		className: classnames(
@@ -42,7 +40,7 @@ const Render = ( props ) => {
 	return (
 		<div { ...blockProps }>
 			<InnerBlocks
-				template={ getPriceListTemplate }
+				{ ...innerBlockTemplateProps( PRICE_LIST_TEMPLATE ) }
 				templateLock={ false }
 				allowedBlocks={ ALLOWED_BLOCKS }
 				__experimentalMoverDirection={ 'horizontal' }

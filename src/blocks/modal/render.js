@@ -8,6 +8,9 @@ import getImageHeightWidth from '@Controls/getImageHeightWidth';
 import { useDispatch } from '@wordpress/data';
 import { createBlocksFromInnerBlocksTemplate } from '@wordpress/blocks';
 import { excludeBlocks, defaultContent } from './modalConfig';
+import { innerBlockTemplateProps } from '@Controls/inner-block-template';
+
+export const TEMPLATE = [ [ 'core/paragraph', { placeholder: 'Type / to choose a block' } ] ];
 
 const Render = ( props ) => {
 	// Add and remove the CSS on the drop and remove of the component.
@@ -56,8 +59,6 @@ const Render = ( props ) => {
 		.getBlockTypes()
 		.map( ( block ) => block.name )
 		.filter( ( blockName ) => ! excludeBlocks.includes( blockName ) );
-
-	const TEMPLATE = [ [ 'core/paragraph', { placeholder: 'Type / to choose a block' } ] ];
 
 	useEffect( () => {
 		getImageHeightWidth( url, setAttributes );
@@ -164,7 +165,7 @@ const Render = ( props ) => {
 					<div className="uagb-modal-popup-wrap">
 						<div className="uagb-modal-popup-content">
 							<InnerBlocks
-								template={ TEMPLATE }
+								{ ...innerBlockTemplateProps( TEMPLATE ) }
 								allowedBlocks={ ALLOWED_BLOCKS }
 								renderAppender={ InnerBlocks.DefaultBlockAppender }
 							/>

@@ -20,7 +20,10 @@ import addCommonDataToSpectraBlocks from '@Controls/addCommonDataToSpectraBlocks
 let postMasonryCommonData = {};
 postMasonryCommonData = applyFilters( 'uagb/post-masonry', addCommonDataToSpectraBlocks( postMasonryCommonData ) );
 if ( 'yes' === uagb_blocks_info.enable_legacy_blocks ) {
-	// Register the block
+	// Register the block.
+	// Post Masonry's inner block layout is per-instance (the block's saved layoutConfig), so the
+	// render passes it as the dynamic InnerBlocks `template` on every WP version. A static WP 7.2
+	// block-type template cannot represent a per-instance layout - see inner-block-template.js.
 	registerBlockType( 'uagb/post-masonry', {
 		...postMasonryCommonData,
 		apiVersion: 3,

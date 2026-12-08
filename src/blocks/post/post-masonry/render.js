@@ -14,6 +14,7 @@ import { useLayoutEffect, memo } from '@wordpress/element';
 import styles from '.././editor.lazy.scss';
 
 import Blog from './blog';
+import { dynamicInnerBlockTemplateProps } from '@Controls/inner-block-template';
 
 const Render = ( props ) => {
 	// Add and remove the CSS on the drop and remove of the component.
@@ -57,7 +58,10 @@ const Render = ( props ) => {
 		};
 
 		const InnerBlockProps = {
-			template: props.attributes.layoutConfig,
+			// layoutConfig is a per-instance template (each block's saved layout order), so
+			// it is passed on every WP version. The WP 7.2 static block-type template cannot
+			// represent it - see `dynamicInnerBlockTemplateProps` in @Controls/inner-block-template.
+			...dynamicInnerBlockTemplateProps( props.attributes.layoutConfig ),
 			templateLock: false,
 			allowedBlocks: Object.keys( getBlockMap( 'uagb/post-masonry' ) ),
 		};

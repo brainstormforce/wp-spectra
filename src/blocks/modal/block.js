@@ -11,11 +11,13 @@ import { __ } from '@wordpress/i18n';
 import { registerBlockType } from '@wordpress/blocks';
 import PreviewImage from '@Controls/previewImage';
 import deprecated from './deprecated';
+import { TEMPLATE } from './render';
+import { withBlockTypeTemplate } from '@Controls/inner-block-template';
 import { applyFilters } from '@wordpress/hooks';
 import addCommonDataToSpectraBlocks from '@Controls/addCommonDataToSpectraBlocks';
 let modalCommonData = {};
 modalCommonData = applyFilters( 'uagb/modal', addCommonDataToSpectraBlocks( modalCommonData ) );
-registerBlockType( 'uagb/modal', {
+registerBlockType( 'uagb/modal', withBlockTypeTemplate( {
 	...modalCommonData,
 	apiVersion: 3,
 	title: __( 'Modal', 'ultimate-addons-for-gutenberg' ),
@@ -31,4 +33,4 @@ registerBlockType( 'uagb/modal', {
 	edit: ( props ) => ( props.attributes.isPreview ? <PreviewImage image="modal" /> : <Edit { ...props } /> ),
 	save,
 	deprecated,
-} );
+}, TEMPLATE ) );
