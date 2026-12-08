@@ -525,11 +525,6 @@ class Sync_Library {
 				'data'    => array(),
 			);
 
-			if ( isset( $_POST['total'] ) && absint( $_POST['total'] ) === $page_no ) {
-				$data['data']['allBlocks'] = Plugin::instance()->get_all_blocks();
-				$data['data']['categories'] = Helper::instance()->get_block_template_category();
-			}
-
 			wp_send_json_success(
 				$data
 			);
@@ -913,12 +908,6 @@ class Sync_Library {
 				'status'  => true,
 				'data'    => array(),
 			);
-
-			if ( isset( $_POST['total'] ) && absint( $_POST['total'] ) === $page_no ) {
-				$data['data']['allBlocks'] = Plugin::instance()->get_all_blocks();
-				$data['data']['categories'] = Helper::instance()->get_block_template_category();
-				$data['data']['allSites'] = Plugin::instance()->get_all_sites();
-			}
 
 			wp_send_json_success(
 				$data

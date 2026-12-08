@@ -18,7 +18,10 @@ import { applyFilters } from '@wordpress/hooks';
 import addCommonDataToSpectraBlocks from '@Controls/addCommonDataToSpectraBlocks';
 let postGridCommonData = {};
 postGridCommonData = applyFilters( 'uagb/post-grid', addCommonDataToSpectraBlocks( postGridCommonData ) );
-// Register the block
+// Register the block.
+// Post Grid's inner block layout is per-instance (the block's saved layoutConfig), so the
+// render passes it as the dynamic InnerBlocks `template` on every WP version. A static WP 7.2
+// block-type template cannot represent a per-instance layout - see inner-block-template.js.
 registerBlockType( 'uagb/post-grid', {
 	...postGridCommonData,
 	apiVersion: 3,

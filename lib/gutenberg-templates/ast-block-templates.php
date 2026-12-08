@@ -3,7 +3,7 @@
  * Plugin Name: Gutenberg Starter Templates
  * Plugin URI: https://wpastra.com/
  * Description: Gutenberg single page templates, and blocks library to imported your website easily.
- * Version: 2.4.37
+ * Version: 2.4.40
  * Author: Brainstorm Force
  * Author URI: https://www.brainstormforce.com
  * Text Domain: ast-block-templates
@@ -32,7 +32,7 @@ if ( ! defined( 'AST_BLOCK_TEMPLATES_LIBRARY_URL' ) ) {
 }
 
 if ( ! defined( 'AST_BLOCK_TEMPLATES_VER' ) ) {
-	define( 'AST_BLOCK_TEMPLATES_VER', '2.4.37' );
+	define( 'AST_BLOCK_TEMPLATES_VER', '2.4.40' );
 }
 if ( ! defined( 'AST_BLOCK_TEMPLATES_FILE' ) ) {
 	define( 'AST_BLOCK_TEMPLATES_FILE', __FILE__ );

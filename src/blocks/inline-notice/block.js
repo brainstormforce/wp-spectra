@@ -7,6 +7,8 @@ import Edit from './edit';
 import save from './save';
 import './style.scss';
 import deprecated from './deprecated';
+import { INLINE_NOTICE_TEMPLATE } from './render';
+import { withBlockTypeTemplate } from '@Controls/inner-block-template';
 import { __ } from '@wordpress/i18n';
 
 import { registerBlockType } from '@wordpress/blocks';
@@ -15,7 +17,7 @@ import { applyFilters } from '@wordpress/hooks';
 import addCommonDataToSpectraBlocks from '@Controls/addCommonDataToSpectraBlocks';
 let inlineNoticeCommonData = {};
 inlineNoticeCommonData = applyFilters( 'uagb/inline-notice', addCommonDataToSpectraBlocks( inlineNoticeCommonData ) );
-registerBlockType( 'uagb/inline-notice', {
+registerBlockType( 'uagb/inline-notice', withBlockTypeTemplate( {
 	...inlineNoticeCommonData,
 	apiVersion: 3,
 	title: __( 'Inline Notice', 'ultimate-addons-for-gutenberg' ),
@@ -35,4 +37,4 @@ registerBlockType( 'uagb/inline-notice', {
 	edit: ( props ) => ( props.attributes.isPreview ? <PreviewImage image="inline-notice" /> : <Edit { ...props } /> ),
 	save,
 	deprecated,
-} );
+}, INLINE_NOTICE_TEMPLATE ) );

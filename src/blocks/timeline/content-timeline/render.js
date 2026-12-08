@@ -1,10 +1,23 @@
 import classnames from 'classnames';
 import ContentTmClasses from '.././classes';
-import { useMemo, useLayoutEffect, memo } from '@wordpress/element';
+import { useLayoutEffect, memo } from '@wordpress/element';
 import { InnerBlocks, useBlockProps } from '@wordpress/block-editor';
+import { __ } from '@wordpress/i18n';
+import { innerBlockTemplateProps } from '@Controls/inner-block-template';
 import styles from './editor.lazy.scss';
 
 const ALLOWED_BLOCKS = [ 'uagb/content-timeline-child' ];
+
+export const TIMELINE_TEMPLATE = [ 1, 2, 3, 4, 5 ].map( ( i ) => [
+	'uagb/content-timeline-child',
+	{
+		time_heading: __( 'Timeline Heading ', 'ultimate-addons-for-gutenberg' ) + i,
+		time_desc: __(
+			'This is timeline description. Please click here to change this description.',
+			'ultimate-addons-for-gutenberg'
+		),
+	},
+] );
 
 const Render = ( props ) => {
 	// Add and remove the CSS on the drop and remove of the component.
@@ -18,20 +31,10 @@ const Render = ( props ) => {
 	// Setup the attributes.
 	const {
 		className,
-		attributes: { tm_content, timelineItem, block_id },
+		attributes: { block_id },
 		attributes,
 		deviceType,
 	} = props;
-
-	const getContentTimelineTemplate = useMemo( () => {
-		const childTimeline = [];
-
-		for ( let i = 0; i < timelineItem; i++ ) {
-			childTimeline.push( [ 'uagb/content-timeline-child', tm_content[ i ] ] );
-		}
-
-		return childTimeline;
-	}, [ timelineItem, tm_content ] );
 
 	const blockProps = useBlockProps( {
 		className: classnames(
@@ -49,7 +52,7 @@ const Render = ( props ) => {
 			{ ...blockProps }
 		>
 			<InnerBlocks
-				template={ getContentTimelineTemplate }
+				{ ...innerBlockTemplateProps( TIMELINE_TEMPLATE ) }
 				templateLock={ false }
 				allowedBlocks={ ALLOWED_BLOCKS }
 			/>

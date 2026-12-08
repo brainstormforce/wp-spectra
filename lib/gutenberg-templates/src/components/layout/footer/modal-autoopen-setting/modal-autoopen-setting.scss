@@ -11,5 +11,13 @@
 		.components-checkbox-control__input[type="checkbox"]:checked {
 			background: rgb( 37, 99, 235, var( --tw-bg-opacity, 1 ) );
 		}
+
+		/*
+		 * The bundled CheckboxControl renders the older filled check icon. WP 7.2 core
+		 * colors the icon with `color` only, so give the path a fill from currentcolor.
+		 */
+		svg.components-checkbox-control__checked {
+			fill: currentcolor;
+		}
 	}
 }

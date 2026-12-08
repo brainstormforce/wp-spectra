@@ -1,6 +1,7 @@
 import { useBlockProps, useInnerBlocksProps, store as blockEditorStore } from '@wordpress/block-editor';
 import { useEffect, useRef, useMemo, memo } from '@wordpress/element';
 import { useSelect, useDispatch } from '@wordpress/data';
+import { innerBlockTemplateProps } from '@Controls/inner-block-template';
 const ALLOWED_BLOCKS = [ 'uagb/slider-child' ];
 import { __ } from '@wordpress/i18n';
 import { doAction } from '@wordpress/hooks';
@@ -145,7 +146,7 @@ const Render = ( props ) => {
 		},
 		{
 			allowedBlocks: ALLOWED_BLOCKS,
-			template: getSliderTemplate,
+			...innerBlockTemplateProps( getSliderTemplate ),
 			renderAppender: false,
 			orientation: 'horizontal',
 		}

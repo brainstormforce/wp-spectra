@@ -1,6 +1,7 @@
 import classnames from 'classnames';
 import { useInnerBlocksProps, useBlockProps } from '@wordpress/block-editor';
 import { useLayoutEffect, useMemo, memo } from '@wordpress/element';
+import { innerBlockTemplateProps } from '@Controls/inner-block-template';
 
 import styles from './editor.lazy.scss';
 
@@ -54,7 +55,7 @@ const Render = ( props ) => {
 
 	const moverDirection = 'desktop' === stack ? 'vertical' : 'horizontal';
 	const innerBlockOptions = {
-		template: getButtonTemplate,
+		...innerBlockTemplateProps( getButtonTemplate ),
 		templateLock: false,
 		allowedBlocks: AllowedBlocks,
 		__experimentalMoverDirection: moverDirection,

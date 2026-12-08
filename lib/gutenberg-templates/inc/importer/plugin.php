@@ -631,7 +631,6 @@ class Plugin {
 		$adaptive_mode = $this->get_adaptive_mode();
 
 		$color_palettes = array();
-		$is_astra_theme = class_exists( 'Astra_Global_Palette' );
 
 		// If Astra 4.8.0+ color compatibility is enabled, remap the palette indexes.
 		// Swap color positions: 4 ↔ 5 and 6 ↔ 7 to match the new palette order.
@@ -758,9 +757,11 @@ class Plugin {
 			);
 
 			// Update responsive controls colors.
-			foreach ( $node['attrs']['responsiveControls'] as $key => $res_ctrl ) { 
-				$node['attrs']['responsiveControls'][ $key ]['style']['border']['color'] = $node['attrs']['responsiveControls'][ $key ]['borderColor'];
-				unset( $node['attrs']['responsiveControls'][ $key ]['borderColor'] );
+			if ( ! empty( $node['attrs']['responsiveControls'] ) && is_array( $node['attrs']['responsiveControls'] ) ) {
+				foreach ( $node['attrs']['responsiveControls'] as $key => $res_ctrl ) {
+					$node['attrs']['responsiveControls'][ $key ]['style']['border']['color'] = isset( $res_ctrl['borderColor'] ) ? $res_ctrl['borderColor'] : null;
+					unset( $node['attrs']['responsiveControls'][ $key ]['borderColor'] );
+				}
 			}
 		}
 	}
@@ -1190,6 +1191,11 @@ class Plugin {
 		}
 
 		if ( 'site-editor' !== $current_screen->base && in_array( $current_screen->post_type, $exclude_post_types, true ) ) {
+			return;
+		}
+
+		// Widgets editors must not load wp-editor; the Design Library is not used there.
+		if ( in_array( $current_screen->id, array( 'widgets', 'customize' ), true ) ) {
 			return;
 		}
 
@@ -1639,6 +1645,10 @@ class Plugin {
 	 * @return boolean
 	 */
 	public function get_adaptive_mode() {
+		// Only Astra defines the ast-global-color-N presets, so other themes always get the colors baked in.
+		if ( ! class_exists( 'Astra_Global_Palette' ) ) {
+			return false;
+		}
 		// Checking the nonce already.
 		if ( isset( $_REQUEST['adaptive_mode'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$adaptive_mode = 'true' === sanitize_text_field( wp_unslash( $_REQUEST['adaptive_mode'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended

@@ -8,6 +8,8 @@ import attributes from './attributes';
 import Edit from './edit';
 import deprecated from './deprecated';
 import save from './save';
+import { TABS_CHILD_TEMPLATE } from './render';
+import { withBlockTypeTemplate } from '@Controls/inner-block-template';
 
 import { __ } from '@wordpress/i18n';
 
@@ -17,7 +19,7 @@ import { applyFilters } from '@wordpress/hooks';
 import addCommonDataToSpectraBlocks from '@Controls/addCommonDataToSpectraBlocks';
 let tabsChildCommonData = {};
 tabsChildCommonData = applyFilters( 'uagb/tabs-child', addCommonDataToSpectraBlocks( tabsChildCommonData ) );
-registerBlockType( 'uagb/tabs-child', {
+registerBlockType( 'uagb/tabs-child', withBlockTypeTemplate( {
 	...tabsChildCommonData,
 	apiVersion: 3,
 	title: __( 'Tabs child', 'ultimate-addons-for-gutenberg' ),
@@ -35,4 +37,4 @@ registerBlockType( 'uagb/tabs-child', {
 		props.attributes.isPreview ? <PreviewImage image="tabs-child" isChildren={ true } /> : <Edit { ...props } />,
 	save,
 	deprecated,
-} );
+}, TABS_CHILD_TEMPLATE ) );

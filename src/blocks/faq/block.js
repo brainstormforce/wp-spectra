@@ -14,6 +14,8 @@ import { withSelect } from '@wordpress/data';
 import { compose, createHigherOrderComponent } from '@wordpress/compose';
 import { registerBlockType } from '@wordpress/blocks';
 import PreviewImage from '@Controls/previewImage';
+import { FAQ_TEMPLATE } from './render';
+import { withBlockTypeTemplate } from '@Controls/inner-block-template';
 
 /**
  * Override the default block element to add	wrapper props.
@@ -44,7 +46,7 @@ const withFaq = createHigherOrderComponent( ( BlockEdit ) => {
 import addCommonDataToSpectraBlocks from '@Controls/addCommonDataToSpectraBlocks';
 let faqCommonData = {};
 faqCommonData = applyFilters( 'uagb/faq', addCommonDataToSpectraBlocks( faqCommonData ) );
-registerBlockType( 'uagb/faq', {
+registerBlockType( 'uagb/faq', withBlockTypeTemplate( {
 	...faqCommonData,
 	apiVersion: 3,
 	providesContext: {
@@ -69,6 +71,6 @@ registerBlockType( 'uagb/faq', {
 		html: false,
 	},
 	save,
-} );
+}, FAQ_TEMPLATE ) );
 
 addFilter( 'editor.BlockEdit', 'uagb/faq', withFaq );

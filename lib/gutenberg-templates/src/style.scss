@@ -143,9 +143,20 @@ html:not( :has( .ast-block-templates-lightbox.open, .uag-block-templates-lightbo
 	}
 }
 
-*,
-::before,
-::after {
+/*
+ * Scope this hard reset to the app roots so it does not leak into the block editor.
+ * Unscoped, the universal selector zeroed padding on core editor chrome (the WP 7.2
+ * Page/Block inspector tabs collapsed). gt-library-styles covers the modal and portal;
+ * the toolbar button wrap is not under it, so scope it too.
+ *
+ * Wrapped in :where() so the reset keeps zero specificity, like the old bare `*`.
+ * Without it, `#ast-block-templates-button-wrap *` (ID specificity) overrode the WP
+ * core `.button-large` padding on the Design Library button, and `.gt-library-styles *`
+ * overrode component spacing inside the modal.
+ */
+:where( .gt-library-styles, .gt-library-styles *, #ast-block-templates-button-wrap, #ast-block-templates-button-wrap * ),
+:where( .gt-library-styles, .gt-library-styles *, #ast-block-templates-button-wrap, #ast-block-templates-button-wrap * )::before,
+:where( .gt-library-styles, .gt-library-styles *, #ast-block-templates-button-wrap, #ast-block-templates-button-wrap * )::after {
 	margin: 0;
 	padding: 0;
 	-webkit-box-sizing: border-box;

@@ -19,6 +19,10 @@ import addCommonDataToSpectraBlocks from '@Controls/addCommonDataToSpectraBlocks
 let columnsCommonData = {};
 columnsCommonData = applyFilters( 'uagb/columns', addCommonDataToSpectraBlocks( columnsCommonData ) );
 if ( 'yes' === uagb_blocks_info.enable_legacy_blocks ) {
+	// Advanced Columns' inner block layout is per-instance (the number of columns the block stores),
+	// so the render builds the template from the `columns` attribute and passes it as the dynamic
+	// InnerBlocks `template` on every WP version. A static WP 7.2 block-type template would, with
+	// templateLock="all", trim every Columns block to a fixed count - see inner-block-template.js.
 	registerBlockType( 'uagb/columns', {
 		...columnsCommonData,
 		apiVersion: 3,

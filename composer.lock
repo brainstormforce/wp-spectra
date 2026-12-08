@@ -164,12 +164,12 @@
 			"source": {
 				"type": "git",
 				"url": "git@github.com:brainstormforce/gutenberg-templates.git",
-				"reference": "2fa5323f92339dea0ef1b00d22274c79abef3b62"
+				"reference": "2504e5eb89937d0014f690ecdb036f79031c3d80"
 			},
 			"dist": {
 				"type": "zip",
-				"url": "https://api.github.com/repos/brainstormforce/gutenberg-templates/zipball/2fa5323f92339dea0ef1b00d22274c79abef3b62",
-				"reference": "2fa5323f92339dea0ef1b00d22274c79abef3b62",
+				"url": "https://api.github.com/repos/brainstormforce/gutenberg-templates/zipball/2504e5eb89937d0014f690ecdb036f79031c3d80",
+				"reference": "2504e5eb89937d0014f690ecdb036f79031c3d80",
 				"shasum": ""
 			},
 			"require": {
@@ -228,7 +228,7 @@
 				"source": "https://github.com/brainstormforce/gutenberg-templates/tree/master",
 				"issues": "https://github.com/brainstormforce/gutenberg-templates/issues"
 			},
-			"time": "2026-10-28T06:19:02+00:00"
+			"time": "2026-12-07T13:44:15+00:00"
 		},
 		{
 			"name": "brainstormforce/nps-survey",
