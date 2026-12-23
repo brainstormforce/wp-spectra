@@ -148,6 +148,13 @@ if ( ! class_exists( 'UAGB_Block_Module' ) ) {
 		 */
 		public static function get_frontend_assets( $slug, $attr, $id, $type = 'css', $is_gbs = false ) {
 
+			// The block id is read from post content and printed into generated CSS selectors and
+			// inline JS (for example '.uagb-block-' . $id). esc_attr() does not escape a trailing
+			// backslash, so a crafted block_id could break out of a single-quoted JS string. Restrict
+			// it to a safe character set before it reaches any block template, for every block and
+			// asset type.
+			$id = preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $id );
+
 			$attr = self::gbs_filter_placeholder_attributes( $attr ); // Filter out GBS Placeholders if any added.
 
 			$assets = array();

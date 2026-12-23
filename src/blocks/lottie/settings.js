@@ -121,7 +121,13 @@ const Settings = ( props ) => {
 							label: 'lottieURl',
 						} }
 						setAttributes={ setAttributes }
-						onChange={ ( value ) => setAttributes( { lottieURl: value } ) }
+						onChange={ ( value ) =>
+							setAttributes( {
+								// Reject unsafe schemes (data:, javascript:, blob:, vbscript:, file:)
+								// so an attacker-controlled source can never be stored on the block.
+								lottieURl: /^\s*(?:data|javascript|blob|vbscript|file):/i.test( value ) ? '' : value,
+							} )
+						}
 					/>
 				) }
 				<p className="uagb-settings-notice">

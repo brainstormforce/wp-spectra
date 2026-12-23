@@ -473,6 +473,81 @@ if ( ! class_exists( 'UAGB_Table_Of_Content' ) ) {
 		}
 
 		/**
+		 * Whether the given content is viewer dependent for the Table of Contents.
+		 *
+		 * The shared _uagb_toc_options cache must never store headings whose visibility differs
+		 * per visitor. A Display Condition (UAGDisplayConditions) or a password-protected block can
+		 * live inside a referenced reusable block (core/block) whose markup is not part of the post
+		 * content, so a plain substring check on the post/template content misses it. This walks the
+		 * content and, recursively, every referenced reusable block and reports whether any of them
+		 * carries a Display Condition or a password - either of which makes the result viewer
+		 * dependent and must bypass the shared cache.
+		 *
+		 * @since x.x.x
+		 * @access private
+		 *
+		 * @param string $content Serialised block content.
+		 * @param int    $depth   Recursion guard for nested reusable blocks.
+		 * @return bool True when the headings depend on the viewer.
+		 */
+		private function toc_content_is_viewer_dependent( $content, $depth = 0 ) {
+			if ( ! is_string( $content ) || '' === $content ) {
+				return false;
+			}
+
+			// A Display Condition in this content (post, template, or an expanded reusable block).
+			if ( false !== strpos( $content, 'UAGDisplayConditions' ) ) {
+				return true;
+			}
+
+			// Only pay the parse/load cost when the content actually references reusable blocks, and
+			// guard against deeply nested or cyclic references.
+			if ( $depth >= 10 || false === strpos( $content, 'wp:block' ) ) {
+				return false;
+			}
+
+			return $this->toc_reusable_blocks_viewer_dependent( parse_blocks( $content ), $depth );
+		}
+
+		/**
+		 * Walk parsed blocks and report whether any referenced reusable block is viewer dependent.
+		 *
+		 * @since x.x.x
+		 * @access private
+		 *
+		 * @param array $blocks Parsed blocks.
+		 * @param int   $depth  Recursion guard.
+		 * @return bool True when a referenced reusable block carries Display Conditions or a password.
+		 */
+		private function toc_reusable_blocks_viewer_dependent( $blocks, $depth ) {
+			foreach ( $blocks as $block ) {
+				if ( empty( $block['blockName'] ) ) {
+					continue;
+				}
+
+				if ( 'core/block' === $block['blockName'] && ! empty( $block['attrs']['ref'] ) ) {
+					$reusable_block = get_post( $block['attrs']['ref'] );
+					if ( $reusable_block instanceof WP_Post ) {
+						// A password-protected reusable block is viewer dependent too - a visitor who
+						// unlocked it would otherwise poison the shared cache for everyone.
+						if ( ! empty( $reusable_block->post_password ) ) {
+							return true;
+						}
+						if ( $this->toc_content_is_viewer_dependent( $reusable_block->post_content, $depth + 1 ) ) {
+							return true;
+						}
+					}
+				}
+
+				if ( ! empty( $block['innerBlocks'] ) && $this->toc_reusable_blocks_viewer_dependent( $block['innerBlocks'], $depth ) ) {
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		/**
 		 * Renders the UAGB Table Of Contents block.
 		 *
 		 * @since 1.23.0
@@ -507,10 +582,13 @@ if ( ! class_exists( 'UAGB_Table_Of_Content' ) ) {
 			// Display Conditions (User State / Role / Browser / OS / Day) are evaluated per visitor,
 			// so headings behind them must never be served from the shared _uagb_toc_options cache -
 			// whichever visitor renders first would otherwise fix the cached headings for everyone.
-			// When the post content or the current template carries Display Conditions, bypass the
-			// cache and rebuild from content with the hidden blocks stripped on every request.
-			$has_display_conditions = ( false !== strpos( (string) $post->post_content, 'UAGDisplayConditions' ) )
-				|| ( ! empty( $_wp_current_template_content ) && false !== strpos( (string) $_wp_current_template_content, 'UAGDisplayConditions' ) );
+			// The condition (or a password) can live only inside a referenced reusable block
+			// (core/block), whose markup is not part of the post content, so the check walks the post
+			// content and the current template AND, recursively, every referenced reusable block.
+			// When any of them is viewer dependent, bypass the cache (both read and write) and
+			// rebuild from content with the hidden blocks stripped on every request.
+			$has_display_conditions = $this->toc_content_is_viewer_dependent( (string) $post->post_content )
+				|| ( ! empty( $_wp_current_template_content ) && $this->toc_content_is_viewer_dependent( (string) $_wp_current_template_content ) );
 
 			$uagb_toc_options         = $has_display_conditions ? array() : get_post_meta( $post->ID, '_uagb_toc_options', true );
 			$uagb_toc_version         = ! empty( $uagb_toc_options['_uagb_toc_version'] ) ? $uagb_toc_options['_uagb_toc_version'] : '';

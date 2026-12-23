@@ -1,6 +1,6 @@
 {
   "name": "ultimate-addons-for-gutenberg",
-  "version": "2.20.8",
+  "version": "2.20.10",
   "description": "The Ultimate Addons for Gutenberg extends the Gutenberg functionality with several unique and feature-rich blocks that help build websites faster.",
   "author": "Brainstorm Force",
   "license": "ISC",
@@ -109,7 +109,8 @@
     "build:sass": "node scripts/generate-assets-files.js",
     "build:placeholder": "node scripts/generate-blocks-placeholder.js",
     "build:admin": "cd admin-core && npm run build && grunt minify",
-    "build": "export NODE_OPTIONS=\"$(node -p \"+(process.versions.node.split('.')[0])>=17?'--openssl-legacy-provider':''\")\"; wp-scripts build && npm run build:sass && npm run build:placeholder && grunt minify",
+    "build": "export NODE_OPTIONS=\"$(node -p \"+(process.versions.node.split('.')[0])>=17?'--openssl-legacy-provider':''\")\"; wp-scripts build && npm run build:sass && npm run build:placeholder && grunt minify && npm run build:secure-lottie",
+    "build:secure-lottie": "node scripts/neutralize-lottie-expressions.js",
     "format:js": "wp-scripts format-js",
     "lint-js": "wp-scripts lint-js",
     "lint-js:fix": "npm run lint-js -- --fix",

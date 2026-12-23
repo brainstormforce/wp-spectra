@@ -32,7 +32,7 @@ $counter_options = apply_filters(
 ob_start();
 ?>
 window.addEventListener( 'load', function() {
-	UAGBCounter.init( '<?php echo esc_attr( $selector ); ?>', <?php echo wp_json_encode( $counter_options ); ?> );
+	UAGBCounter.init( <?php echo wp_json_encode( $selector ); ?>, <?php echo wp_json_encode( $counter_options, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP ); ?> );
 });
 <?php
 return ob_get_clean();

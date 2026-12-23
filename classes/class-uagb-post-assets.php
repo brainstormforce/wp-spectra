@@ -79,6 +79,19 @@ class UAGB_Post_Assets {
 	public $assets_file_handler = array();
 
 	/**
+	 * ID of the post whose block assets are currently being generated.
+	 *
+	 * Set at the start of get_block_css_and_js() so per-block frontend templates (which run through
+	 * the static UAGB_Block_Module pipeline and do not receive $this) can resolve the correct post -
+	 * get_the_ID() is not reliable here because assets are generated on wp_enqueue_scripts and in
+	 * archive loops where the global post is not the post being processed.
+	 *
+	 * @since x.x.x
+	 * @var int
+	 */
+	public static $current_render_post_id = 0;
+
+	/**
 	 * Stylesheet
 	 *
 	 * @since 1.13.4
@@ -816,7 +829,7 @@ class UAGB_Post_Assets {
 
 		$meta_array = array(
 			'css'                => wp_slash( $this->stylesheet ),
-			'js'                 => $this->script,
+			'js'                 => wp_slash( $this->script ),
 			'current_block_list' => $this->current_block_list,
 			'uag_flag'           => $this->uag_flag,
 			'uag_version'        => UAGB_ASSET_VER,
@@ -1156,6 +1169,10 @@ class UAGB_Post_Assets {
 
 		$block = (array) $block;
 
+		// Expose the post currently being processed so block frontend templates can resolve its
+		// author reliably (get_the_ID() is not dependable during asset generation).
+		self::$current_render_post_id = (int) $this->post_id;
+
 		$name     = $block['blockName'];
 		$css      = array();
 		$js       = '';
@@ -1177,7 +1194,9 @@ class UAGB_Post_Assets {
 			 */
 			$blockattr = apply_filters( 'uagb_block_attributes_for_css_and_js', $block['attrs'], $name );
 			if ( isset( $blockattr['block_id'] ) ) {
-				$block_id = $blockattr['block_id'];
+				// Restrict the block id to a safe character set before it is used to build CSS or JS.
+				$raw_block_id = $blockattr['block_id'];
+				$block_id     = is_string( $raw_block_id ) ? (string) preg_replace( '/[^A-Za-z0-9_-]/', '', $raw_block_id ) : '';
 			}
 		}
 

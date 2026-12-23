@@ -152,10 +152,11 @@ function faqClick( e, faqItem, questionButtons ) {
 			if ( parent.classList.contains( 'wp-block-uagb-faq' ) ) {
 				faqToggle = parent.getAttribute( 'data-faqtoggle' );
 			}
+			const collapseOthers = ! parent.classList.contains( 'uagb-faq-inactive-other-false' );
 			faqItem.classList.add( 'uagb-faq-item-active' );
 			faqItem.setAttribute( 'aria-expanded', true );
 			slideDown( faqItem.getElementsByClassName( 'uagb-faq-content' )[ 0 ], 500 );
-			if ( 'true' === faqToggle ) {
+			if ( 'true' === faqToggle && collapseOthers ) {
 				questionButtons = parent.querySelectorAll( '.uagb-faq-content' );
 				for ( let buttonChild = 0; buttonChild < questionButtons.length; buttonChild++ ) {
 					const buttonItem = questionButtons[ buttonChild ].parentElement;

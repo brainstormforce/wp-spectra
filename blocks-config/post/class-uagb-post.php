@@ -2263,6 +2263,27 @@ if ( ! class_exists( 'UAGB_Post' ) ) {
 				if ( class_exists( 'UAGB_Init_Blocks' ) ) {
 					$excerpt = UAGB_Init_Blocks::get_instance()->remove_hidden_blocks( $excerpt );
 				}
+				// Run the full post body through the the_content filter chain, exactly as the single
+				// post view does. Printing the raw get_the_content() skipped those filters, so
+				// content-restriction plugins (e.g. Members) that gate posts on the_content never ran
+				// and member-only bodies leaked to anonymous visitors - including through the
+				// unauthenticated pagination/masonry AJAX routes that let the request choose
+				// full_post mode. This also renders blocks, shortcodes and embeds as expected.
+				//
+				// Re-entrancy guard: the_content renders inner blocks, so a full_post Post Grid whose
+				// content itself contains a full_post Post Grid (or a self/cyclic reference) would
+				// re-enter this method and recurse infinitely (PHP fatal / HTTP 500). When already
+				// inside a full_post the_content pass, skip re-running the filter and print the raw
+				// (Display-Condition-stripped) markup instead, which breaks the cycle.
+				static $rendering_full_post = false;
+				if ( $rendering_full_post ) {
+					$filtered_excerpt = $excerpt;
+				} else {
+					$rendering_full_post = true;
+					$filtered_excerpt    = apply_filters( 'the_content', $excerpt );
+					$rendering_full_post = false;
+				}
+				$excerpt = is_string( $filtered_excerpt ) ? str_replace( ']]>', ']]&gt;', $filtered_excerpt ) : '';
 			} else {
 				$excerpt_length_fallback = UAGB_Block_Helper::get_fallback_number( $attributes['excerptLength'], 'excerptLength', 'post-timeline' );
 				$excerpt                 = UAGB_Helper::uagb_get_excerpt( $post->ID, $post->post_content, $excerpt_length_fallback );

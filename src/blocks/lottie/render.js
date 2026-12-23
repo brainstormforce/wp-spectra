@@ -1,4 +1,4 @@
-import { useLayoutEffect, memo } from '@wordpress/element';
+import { useLayoutEffect, useEffect, useState, memo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import classnames from 'classnames';
 import { Player } from '@lottiefiles/react-lottie-player';
@@ -6,6 +6,7 @@ import styles from './editor.lazy.scss';
 import { getFallbackNumber } from '@Controls/getAttributeFallback';
 import { MediaPlaceholder, BlockIcon, useBlockProps } from '@wordpress/block-editor';
 import UAGB_Block_Icons from '@Controls/block-icons';
+import { isSafeLottieUrl, stripLottieExpressions } from './lottie-security';
 
 const Render = ( props ) => {
 	// Add and remove the CSS on the drop and remove of the component.
@@ -24,8 +25,40 @@ const Render = ( props ) => {
 
 	const reversedir = reverse && loop ? -1 : 1;
 
-	//Check if given url is valid or not for json extension.
-	const validJsonPath =  lottieURl && lottieURl.endsWith( '.json' )? 'valid' : 'invalid';
+	// Fetch the animation and strip expression sinks before handing it to the player,
+	// so no After-Effects expression can execute in the editor regardless of the
+	// bundled lottie-web build. Only http(s) sources are fetched.
+	const [ animationData, setAnimationData ] = useState( null );
+
+	useEffect( () => {
+		let active = true;
+
+		if ( ! isSafeLottieUrl( lottieURl ) ) {
+			setAnimationData( null );
+			return undefined;
+		}
+
+		fetch( lottieURl )
+			.then( ( response ) => ( response.ok ? response.json() : Promise.reject() ) )
+			.then( ( data ) => {
+				if ( active ) {
+					setAnimationData( stripLottieExpressions( data ) );
+				}
+			} )
+			.catch( () => {
+				if ( active ) {
+					setAnimationData( null );
+				}
+			} );
+
+		return () => {
+			active = false;
+		};
+	}, [ lottieURl ] );
+
+	//Check if given url is valid or not for json extension. Only http(s) URLs are accepted.
+	const validJsonPath =
+		lottieURl && lottieURl.endsWith( '.json' ) && isSafeLottieUrl( lottieURl ) ? 'valid' : 'invalid';
 
 	const handleLottieMouseEnter = () => {
 		lottieplayer.current.setPlayerDirection( reversedir );
@@ -51,6 +84,9 @@ const Render = ( props ) => {
 	};
 
 	const onSelectLottieURL = ( mediaURL ) => {
+		if ( ! isSafeLottieUrl( mediaURL ) ) {
+			return;
+		}
 		setAttributes( { lottieURl: mediaURL, lottieSource: 'url' } );
 	};
 
@@ -95,7 +131,7 @@ const Render = ( props ) => {
 			<Player
 				autoplay={ true }
 				ref={ lottieplayer }
-				src={ lottieURl }
+				src={ animationData || lottieURl }
 				loop={ loop }
 				speed={ getFallbackNumber( speed, 'speed', blockName ) }
 			></Player>

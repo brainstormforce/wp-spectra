@@ -1,4 +1,5 @@
 import { __ } from '@wordpress/i18n';
+import { escapeHTML } from '@wordpress/escape-html';
 
 function TableOfContents( props ) {
 	const { mappingHeaders, headers } = props;
@@ -30,7 +31,6 @@ function TableOfContents( props ) {
 		};
 		header.forEach( ( item, index ) => {
 			const level = item.tag;
-			const title = item.content;
 
 			if ( 0 === index ) {
 				firstLevel = level;
@@ -64,6 +64,12 @@ function TableOfContents( props ) {
 					}
 				}
 			}
+
+			// Escape the heading text before concatenating it into the HTML string that is rendered
+			// with dangerouslySetInnerHTML below. The collected content is the heading's decoded
+			// textContent, so a Contributor's entity-encoded markup (e.g. <img onerror=…>) would
+			// otherwise become a live element in the editor session of whoever opens the post.
+			const title = escapeHTML( item.content );
 
 			// Replace # with JavaScript:void(0) to avoid page refresh in FSE on click.
 			// If running inside the editor iframe (WP 7.0+), window.self !== window.top.

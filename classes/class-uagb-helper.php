@@ -1298,7 +1298,9 @@ if ( ! class_exists( 'UAGB_Helper' ) ) {
 				 */
 				$blockattr = apply_filters( 'uagb_block_attributes_for_css_and_js', $block['attrs'], $name );
 				if ( isset( $blockattr['block_id'] ) ) {
-					$block_id = $blockattr['block_id'];
+					// Restrict the block id to a safe character set before it is used to build CSS or JS.
+					$raw_block_id = $blockattr['block_id'];
+					$block_id     = is_string( $raw_block_id ) ? (string) preg_replace( '/[^A-Za-z0-9_-]/', '', $raw_block_id ) : '';
 				}
 			}
 

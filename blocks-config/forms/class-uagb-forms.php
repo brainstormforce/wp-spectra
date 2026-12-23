@@ -189,9 +189,17 @@ if ( ! class_exists( 'UAGB_Forms' ) ) {
 			$current_block_attributes = false;
 			$block_id                 = sanitize_text_field( $_POST['block_id'] );
 
-			$post_content = get_post_field( 'post_content', sanitize_text_field( $_POST['post_id'] ) );
+			$referenced_post = get_post( absint( $_POST['post_id'] ) );
 
-			if ( has_block( 'uagb/forms', $post_content ) || has_block( 'core/block', $post_content ) ) {
+			// Security: only trust form configuration (recipients/subject) read from a
+			// PUBLISHED post, so a Contributor's draft cannot be used as a spoofed-From
+			// mail relay. Soft-skip rather than hard-fail: when post_id is not a singular
+			// published post — a form in an FSE template/template part (header/footer), a
+			// widget, an Astra hook, or viewed on an archive/search page — fall through to
+			// the published-content resolution branches below instead of being rejected.
+			$post_content = ( $referenced_post instanceof WP_Post && 'publish' === $referenced_post->post_status ) ? $referenced_post->post_content : '';
+
+			if ( $post_content && ( has_block( 'uagb/forms', $post_content ) || has_block( 'core/block', $post_content ) ) ) {
 				$blocks = parse_blocks( $post_content );
 				if ( ! empty( $blocks ) && is_array( $blocks ) ) {
 					$current_block_attributes = $this->recursive_inner_forms( $blocks, $block_id );
@@ -449,12 +457,15 @@ if ( ! class_exists( 'UAGB_Forms' ) ) {
 				wp_send_json_success( 400 );
 			}
 
-			$sender_email_address = ! empty( $form_data['Email'] ) ? sanitize_email( $form_data['Email'] ) : 'example@mail.com';
+			$sender_email_address = ! empty( $form_data['Email'] ) ? sanitize_email( $form_data['Email'] ) : '';
 
-			$headers = array( 'Content-Type: text/html; charset=UTF-8', 'From: Email <' . $sender_email_address . '>' );
+			// Use the site's own address as the From header so the site cannot be used to spoof arbitrary senders; the visitor's address goes into Reply-To instead.
+			$from_email = get_option( 'admin_email' );
+			$from_email = is_string( $from_email ) ? sanitize_email( $from_email ) : '';
+			$headers    = array( 'Content-Type: text/html; charset=UTF-8', 'From: ' . get_bloginfo( 'name' ) . ' <' . $from_email . '>' );
 
-			foreach ( $to_emails as $email ) {
-				$headers[] = 'Reply-To: ' . get_bloginfo( 'name' ) . ' <' . $email . '>';
+			if ( ! empty( $sender_email_address ) ) {
+				$headers[] = 'Reply-To: ' . $sender_email_address;
 			}
 
 			if ( ! empty( $cc_emails ) ) {
