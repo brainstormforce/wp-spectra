@@ -489,16 +489,16 @@
 		},
 		{
 			"name": "brainstormforce/zipwp-images",
-			"version": "1.0.28",
+			"version": "1.0.32",
 			"source": {
 				"type": "git",
 				"url": "git@github.com:brainstormforce/zipwp-images.git",
-				"reference": "afa58a677de287320cbc2337252099633fe2917d"
+				"reference": "982e14dca9878e638d40a38b682bba4288073010"
 			},
 			"dist": {
 				"type": "zip",
-				"url": "https://api.github.com/repos/brainstormforce/zipwp-images/zipball/afa58a677de287320cbc2337252099633fe2917d",
-				"reference": "afa58a677de287320cbc2337252099633fe2917d",
+				"url": "https://api.github.com/repos/brainstormforce/zipwp-images/zipball/982e14dca9878e638d40a38b682bba4288073010",
+				"reference": "982e14dca9878e638d40a38b682bba4288073010",
 				"shasum": ""
 			},
 			"require": {
@@ -555,10 +555,10 @@
 			],
 			"description": "Free images library from ZipWP",
 			"support": {
-				"source": "https://github.com/brainstormforce/zipwp-images/tree/1.0.28",
+				"source": "https://github.com/brainstormforce/zipwp-images/tree/1.0.32",
 				"issues": "https://github.com/brainstormforce/zipwp-images/issues"
 			},
-			"time": "2026-04-27T14:45:59+00:00"
+			"time": "2026-09-10T12:13:42+00:00"
 		},
 		{
 			"name": "composer/installers",

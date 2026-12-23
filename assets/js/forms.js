@@ -206,7 +206,7 @@ UAGBForms = {
 
 		let captcha_response;
 
-		if ( '' === attr.afterSubmitToEmail || null === attr.afterSubmitToEmail ) {
+		if ( false === attr.hasFormRecipient ) {
 			const hideForm = document.querySelector( '[name="uagb-form-' + attr.block_id + '"]' );
 			hideForm.style.display = 'none';
 

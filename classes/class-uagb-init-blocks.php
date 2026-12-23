@@ -97,7 +97,14 @@ class UAGB_Init_Blocks {
 		add_action( 'wp_ajax_uag_global_sidebar_enabled', array( $this, 'uag_global_sidebar_enabled' ) );
 		add_action( 'wp_ajax_uag_global_update_allowed_block', array( $this, 'uag_global_update_allowed_block' ) );
 
-		if ( ! is_admin() ) {
+		// Front-end AJAX (e.g. Post Grid/Masonry pagination) runs in an is_admin() context, so the
+		// Display Conditions render_block filter would otherwise be skipped there. The unauthenticated
+		// uagb_post_pagination_grid / uagb_get_posts routes can render posts in full_post mode, where
+		// the_content expands synced patterns (core/block) that remove_hidden_blocks() cannot reach —
+		// leaking Display-Condition-hidden content to logged-out visitors. Enforce Display Conditions
+		// during front-end AJAX too. The block editor renders via REST (is_admin() false), so it is
+		// unaffected.
+		if ( ! is_admin() || wp_doing_ajax() ) {
 			add_action( 'render_block', array( $this, 'render_block' ), 5, 2 );
 
 			// For Spectra Global Block Styles.
@@ -422,7 +429,15 @@ class UAGB_Init_Blocks {
 		}
 
 		// Check if animations extension is enabled and an animation type is selected.
+		// Skip during front-end AJAX: this render_block filter now also runs for AJAX
+		// requests (added in #6223 to enforce Display Conditions there), but AOS only
+		// initializes on the initial page load and never observes AJAX-inserted markup.
+		// Adding data-aos to AJAX-loaded blocks leaves them at the animation CSS's
+		// opacity: 0 with no aos-animate, so they stay hidden (Loop Builder / Post Grid /
+		// Post Masonry pagination, search and sort). See #6233. Display Conditions
+		// enforcement above is unaffected.
 		if (
+			! wp_doing_ajax() &&
 			'enabled' === \UAGB_Admin_Helper::get_admin_settings_option( 'uag_enable_animations_extension', 'enabled' ) &&
 			! empty( $block['attrs']['UAGAnimationType'] )
 		) {
@@ -1550,7 +1565,7 @@ class UAGB_Init_Blocks {
 			'image_sizes'                             => UAGB_Helper::get_image_sizes(),
 			'post_types'                              => UAGB_Helper::get_post_types(),
 			'uagb_ajax_nonce'                         => $uagb_ajax_nonce,
-			'uagb_svg_confirmation_nonce'             => current_user_can( 'edit_posts' ) ? wp_create_nonce( 'uagb_confirm_svg_nonce' ) : '',
+			'uagb_svg_confirmation_nonce'             => current_user_can( 'manage_options' ) ? wp_create_nonce( 'uagb_confirm_svg_nonce' ) : '',
 			'svg_confirmation'                        => current_user_can( 'edit_posts' ) ? get_option( 'spectra_svg_confirmation' ) : '',
 			'uagb_home_url'                           => home_url(),
 			'user_role'                               => $this->get_user_role(),
@@ -1746,6 +1761,15 @@ class UAGB_Init_Blocks {
 	 */
 	public function confirm_svg_upload() {
 		check_ajax_referer( 'uagb_confirm_svg_nonce', 'svg_nonce' );
+
+		// Recording the site-wide SVG-upload risk acknowledgment is an administrator-level decision.
+		// The nonce is issued to every editor (edit_posts), so a capability check is required in
+		// addition to the nonce - without it a Contributor could flip the spectra_svg_confirmation
+		// option for the whole site.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to perform this action.', 'ultimate-addons-for-gutenberg' ) ) );
+		}
+
 		if ( empty( $_POST['confirmation'] ) || 'yes' !== sanitize_text_field( $_POST['confirmation'] ) ) {
 			wp_send_json_error( array( 'message' => __( 'Invalid request', 'ultimate-addons-for-gutenberg' ) ) );
 		}

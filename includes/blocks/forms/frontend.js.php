@@ -11,6 +11,20 @@ $selector        = '.uagb-block-' . $id;
 $current_post_id = get_the_ID();
 $curr_user       = wp_get_current_user();
 $default_email   = $curr_user->user_email;
+
+// Whether the form has a recipient resolvable at submit time. Mirrors the previous fallback behavior
+// exactly: use the configured To when it is a non-empty string, otherwise fall back to the current user's
+// email; the form has a recipient if sanitize_email() would have returned a non-empty result.
+$resolved_recipient = (
+	isset( $attr['afterSubmitToEmail'] )
+	&& is_string( $attr['afterSubmitToEmail'] )
+	&& '' !== trim( $attr['afterSubmitToEmail'] )
+)
+	? sanitize_email( $attr['afterSubmitToEmail'] )
+	: sanitize_email( $default_email );
+
+$has_form_recipient = '' !== $resolved_recipient;
+
 // Define the attributes with expected types and default values.
 /**
  * $js_attr Configuration Array
@@ -20,9 +34,7 @@ $default_email   = $curr_user->user_email;
  * - reCaptchaType (string): Type of reCAPTCHA ('v2' or 'v3'). Default: 'v2'.
  * - reCaptchaSiteKeyV2 (string): Site key for reCAPTCHA v2. Default: ''.
  * - reCaptchaSiteKeyV3 (string): Site key for reCAPTCHA v3. Default: ''.
- * - afterSubmitToEmail (string): Email address for submissions. Default: $default_email (sanitized).
- * - afterSubmitCcEmail (string): CC email address for submissions. Default: ''.
- * - afterSubmitBccEmail (string): BCC email address for submissions. Default: ''.
+ * - hasFormRecipient (bool): Whether a To recipient is resolvable at submit time. Default: false.
  * - afterSubmitEmailSubject (string): Email subject after submission. Default: 'Form Submission'.
  * - sendAfterSubmitEmail (bool): Whether to send an email after submission. Default: true.
  * - confirmationType (string): Confirmation type ('message' or 'url'). Default: 'message'.
@@ -32,6 +44,9 @@ $default_email   = $curr_user->user_email;
  *
  * Note: reCAPTCHA secret keys are intentionally NOT included here as they must never be exposed in frontend JavaScript.
  * Secret keys are used server-side only for verification.
+ *
+ * Note: Recipient email addresses (To/CC/BCC) are intentionally NOT included here. They must not be exposed
+ * in frontend HTML / inline JavaScript. They are read server-side from the saved block attributes at submit time.
  */
 $js_attr = array(
 	'block_id'                => $attr['block_id'],
@@ -41,9 +56,9 @@ $js_attr = array(
 	// SECURITY: reCaptchaSecretKeyV2 removed - secret keys must never be exposed in frontend JavaScript.
 	'reCaptchaSiteKeyV3'      => isset( $attr['reCaptchaSiteKeyV3'] ) && is_string( $attr['reCaptchaSiteKeyV3'] ) ? sanitize_text_field( $attr['reCaptchaSiteKeyV3'] ) : '',
 	// SECURITY: reCaptchaSecretKeyV3 removed - secret keys must never be exposed in frontend JavaScript.
-	'afterSubmitToEmail'      => isset( $attr['afterSubmitToEmail'] ) && is_string( $attr['afterSubmitToEmail'] ) && '' !== trim( $attr['afterSubmitToEmail'] ) ? sanitize_email( $attr['afterSubmitToEmail'] ) : sanitize_email( $default_email ),
-	'afterSubmitCcEmail'      => isset( $attr['afterSubmitCcEmail'] ) && is_string( $attr['afterSubmitCcEmail'] ) && '' !== trim( $attr['afterSubmitCcEmail'] ) ? sanitize_email( $attr['afterSubmitCcEmail'] ) : '',
-	'afterSubmitBccEmail'     => isset( $attr['afterSubmitBccEmail'] ) && is_string( $attr['afterSubmitBccEmail'] ) && '' !== trim( $attr['afterSubmitBccEmail'] ) ? sanitize_email( $attr['afterSubmitBccEmail'] ) : '',
+	// SECURITY: afterSubmitToEmail / afterSubmitCcEmail / afterSubmitBccEmail removed - recipient addresses
+	// must not be exposed in frontend HTML. They are resolved server-side from saved block attributes.
+	'hasFormRecipient'        => $has_form_recipient,
 	'afterSubmitEmailSubject' => isset( $attr['afterSubmitEmailSubject'] ) && is_string( $attr['afterSubmitEmailSubject'] ) ? sanitize_text_field( $attr['afterSubmitEmailSubject'] ) : __( 'Form Submission', 'ultimate-addons-for-gutenberg' ),
 	'sendAfterSubmitEmail'    => isset( $attr['sendAfterSubmitEmail'] ) ? filter_var( $attr['sendAfterSubmitEmail'], FILTER_VALIDATE_BOOLEAN ) : true,
 	'confirmationType'        => isset( $attr['confirmationType'] ) && is_string( $attr['confirmationType'] ) ? sanitize_text_field( $attr['confirmationType'] ) : 'message',

@@ -28,7 +28,7 @@ $countdown_options = apply_filters(
 ob_start();
 ?>
 window.addEventListener( 'load', function() {
-	UAGBCountdown.init( '<?php echo esc_attr( $selector ); ?>', <?php echo wp_json_encode( $countdown_options ); ?> );
+	UAGBCountdown.init( <?php echo wp_json_encode( $selector ); ?>, <?php echo wp_json_encode( $countdown_options, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP ); ?> );
 });
 <?php
 $dynamic_js = apply_filters( 'spectra_countdown_frontend_dynamic_js', ob_get_clean(), $selector, $countdown_options );

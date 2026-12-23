@@ -4,8 +4,8 @@ Donate link: https://www.paypal.me/BrainstormForce
 Tags: gutenberg, blocks, gutenberg blocks, editor, block
 Requires at least: 5.6
 Requires PHP: 7.4
-Tested up to: 7.1
-Stable tag: 2.20.8
+Tested up to: 7.2
+Stable tag: 2.20.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -123,6 +123,13 @@ Our external packages use [Rating Star Component](https://github.com/n49/react-s
 == Changelog ==
 
 Spectra Legacy receives maintenance updates only: security fixes, WordPress and PHP compatibility, and critical bug fixes. New features ship in Spectra Blocks.
+
+= 2.20.10 - Wednesday, 23rd December 2026 =
+* Fix: This update addressed multiple security bugs. Props to Patchstack for reporting them responsibly to our team. Please make sure you are using the latest version on your website.
+* Fix: FAQ block now respects the "Collapse other items" setting at runtime.
+
+= 2.20.9 - Friday, 11th December 2026 =
+* Fix: This update addressed multiple security bugs. Props to Patchstack for reporting them responsibly to our team. Please make sure you are using the latest version on your website.
 
 = 2.20.8 - Tuesday, 8th December 2026 =
 * Improvement: Added compatibility with WordPress v7.2.
