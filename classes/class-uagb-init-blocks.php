@@ -733,12 +733,16 @@ class UAGB_Init_Blocks {
 	 * excerpt are left untouched. The original content is restored by
 	 * restore_content_after_excerpt() at priority 11.
 	 *
-	 * @param string  $excerpt The post excerpt.
-	 * @param WP_Post $post    The post object.
+	 * @param string       $excerpt The post excerpt.
+	 * @param WP_Post|null $post    The post object. Defaults to the current post, as some plugins pass only the excerpt.
 	 * @since x.x.x
 	 * @return string The unchanged excerpt (content is mutated on the post object).
 	 */
-	public function strip_hidden_blocks_before_excerpt( $excerpt, $post ) {
+	public function strip_hidden_blocks_before_excerpt( $excerpt, $post = null ) {
+
+		if ( null === $post ) {
+			$post = get_post();
+		}
 
 		if ( ! $post instanceof WP_Post ) {
 			return $excerpt;
@@ -762,12 +766,16 @@ class UAGB_Init_Blocks {
 	/**
 	 * Restore the original post content after an excerpt has been generated.
 	 *
-	 * @param string  $excerpt The post excerpt.
-	 * @param WP_Post $post    The post object.
+	 * @param string       $excerpt The post excerpt.
+	 * @param WP_Post|null $post    The post object. Defaults to the current post, as some plugins pass only the excerpt.
 	 * @since x.x.x
 	 * @return string The unchanged excerpt.
 	 */
-	public function restore_content_after_excerpt( $excerpt, $post ) {
+	public function restore_content_after_excerpt( $excerpt, $post = null ) {
+
+		if ( null === $post ) {
+			$post = get_post();
+		}
 
 		if ( $post instanceof WP_Post && isset( $this->excerpt_content_backup[ $post->ID ] ) ) {
 			$post->post_content = $this->excerpt_content_backup[ $post->ID ];
@@ -1788,6 +1796,16 @@ class UAGB_Init_Blocks {
 	 */
 	public function add_gbs_class( $block_content, $block ) {
 		if ( empty( $block['blockName'] ) || ! is_string( $block['blockName'] ) || false === strpos( $block['blockName'], 'uagb/' ) || empty( $block['attrs']['globalBlockStyleId'] ) || empty( $block['attrs']['block_id'] ) ) {
+			return $block_content;
+		}
+
+		// The block_id is used below as a raw str_replace() needle against the rendered HTML.
+		// If it contains anything outside [A-Za-z0-9_-] ( e.g. a double quote stored through the
+		// Code editor ), the needle can match a class value together with the closing quote of its
+		// attribute, and the esc_attr() replacement then drops that quote, breaking the attribute
+		// boundary and allowing stored XSS. Legitimate block_ids are always within this set ( the
+		// same set enforced elsewhere ), so bail out otherwise.
+		if ( ! is_string( $block['attrs']['block_id'] ) || preg_match( '/[^A-Za-z0-9_-]/', $block['attrs']['block_id'] ) ) {
 			return $block_content;
 		}
 

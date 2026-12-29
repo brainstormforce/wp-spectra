@@ -1183,6 +1183,48 @@ if ( ! class_exists( 'UAGB_Faq' ) ) {
 		}
 
 		/**
+		 * Expand a FAQ question/answer value so a legitimate shortcode's printed text reaches the schema.
+		 *
+		 * Only expansion happens here. Neutralising any shortcode syntax that survives ( nested brackets,
+		 * a tag-split token the question name's wp_strip_all_tags() re-joins, or a token hidden in an HTML
+		 * comment that JSON encoding later re-exposes ) is handled once at the output boundary by
+		 * escape_schema_shortcode_brackets(), which strip_shortcodes() cannot do reliably.
+		 *
+		 * @param mixed $text Raw block attribute value.
+		 * @since 2.20.11
+		 * @return string The expanded text.
+		 */
+		public function expand_schema_shortcodes( $text ) {
+			$text = is_string( $text ) ? $text : '';
+			return do_shortcode( $text );
+		}
+
+		/**
+		 * Percent-escape [ and ] inside the string values of an encoded JSON-LD schema.
+		 *
+		 * The schema is part of the_content and is re-run through do_shortcode() at priority 11 AFTER
+		 * this JSON is built, so any [shortcode] token left inside a value would execute straight into
+		 * the <script type="application/ld+json"> element. Rewriting [ as [ and ] as ] inside
+		 * every quoted value means no shortcode can form there, while a schema consumer still decodes the
+		 * escapes back to the original brackets. Structural [ ] ( e.g. the mainEntity array ) sit outside
+		 * quotes and are left untouched, so the JSON stays valid. Relies on JSON_HEX_QUOT, which encodes
+		 * value quotes as " so the only literal " characters are the string delimiters.
+		 *
+		 * @param string $schema_json The encoded schema JSON.
+		 * @since 2.20.11
+		 * @return string The schema JSON with in-value brackets escaped.
+		 */
+		public function escape_schema_shortcode_brackets( $schema_json ) {
+			return (string) preg_replace_callback(
+				'/"[^"]*"/',
+				static function ( $matches ) {
+					return str_replace( array( '[', ']' ), array( '\\u005b', '\\u005d' ), $matches[0] );
+				},
+				$schema_json
+			);
+		}
+
+		/**
 		 * Renders the UAGB FAQ block.
 		 *
 		 * @param  array    $attributes Block attributes.
@@ -1219,12 +1261,23 @@ if ( ! class_exists( 'UAGB_Faq' ) ) {
 					$inner_blocks_html .= $inner_block->render();
 					// Assuming inner blocks have 'question' and 'answer' attributes.
 					if ( isset( $inner_block->attributes['question'] ) && isset( $inner_block->attributes['answer'] ) ) {
+						// Expand the Contributor-controlled question/answer with do_shortcode() so a
+						// legitimate shortcode's printed text reaches the JSON-LD schema. Any shortcode
+						// syntax that survives expansion is neutralised later by
+						// escape_schema_shortcode_brackets() on the encoded JSON ( see below ), which is
+						// the reliable place to stop the_content's priority-11 do_shortcode re-run from
+						// executing a token inside the <script type="application/ld+json"> element. The
+						// question name is reduced to plain text ( schema.org expects plain text for
+						// Question.name ), with its <br> turned into a space so the two lines stay separate
+						// words; the answer keeps its markup ( valid in FAQ schema ).
+						$question_name             = $this->expand_schema_shortcodes( $inner_block->attributes['question'] );
+						$question_name             = (string) preg_replace( '/<br\s*\/?>/i', ' ', $question_name );
 						$faq_data                  = array(
 							'@type'          => 'Question',
-							'name'           => $inner_block->attributes['question'],
+							'name'           => wp_strip_all_tags( $question_name ),
 							'acceptedAnswer' => array(
 								'@type' => 'Answer',
-								'text'  => $inner_block->attributes['answer'],
+								'text'  => $this->expand_schema_shortcodes( $inner_block->attributes['answer'] ),
 							),
 						);
 						$json_data['mainEntity'][] = $faq_data;
@@ -1234,7 +1287,14 @@ if ( ! class_exists( 'UAGB_Faq' ) ) {
 			// Render schema if enabled.
 			$schema_output = '';
 			if ( $enable_schema && ! empty( $json_data['mainEntity'] ) ) {
-				$schema_output = '<script type="application/ld+json">' . wp_json_encode( $json_data ) . '</script>';
+				// Encode with the JSON_HEX_* flags so any <, >, " or ' that survives in the schema
+				// values is written as a \uXXXX escape instead of a literal character, preventing an
+				// early </script> break-out from the application/ld+json element. Then escape any [ ]
+				// left inside the values so the_content's priority-11 do_shortcode re-run cannot form a
+				// shortcode inside the script.
+				$schema_json   = (string) wp_json_encode( $json_data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS );
+				$schema_json   = $this->escape_schema_shortcode_brackets( $schema_json );
+				$schema_output = '<script type="application/ld+json">' . $schema_json . '</script>';
 			}
 			// Add equal height class if enabled.
 			$equal_height_class = $equal_height ? 'uagb-faq-equal-height' : '';
