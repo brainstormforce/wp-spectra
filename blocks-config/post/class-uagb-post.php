@@ -1556,17 +1556,57 @@ if ( ! class_exists( 'UAGB_Post' ) ) {
 					'type'      => 'array',
 					'mid_size'  => 4,
 					'end_size'  => 4,
-					'prev_text' => $attributes['paginationPrevText'],
-					'next_text' => $attributes['paginationNextText'],
+					'prev_text' => wp_kses_post( $attributes['paginationPrevText'] ),
+					'next_text' => wp_kses_post( $attributes['paginationNextText'] ),
 				)
 			);
 
-			if ( isset( $links ) ) {
+			if ( isset( $links ) && is_array( $links ) ) {
+
+				// The pagination base is an absolute, request-derived URL ( get_pagenum_link() ),
+				// so core paginate_links() merges the request query into each href and core esc_url()
+				// skips its [ and ] encoding when the site origin is repeated inside a query key. Raw
+				// brackets can then survive in the printed href, and because the links only pass
+				// through wp_kses_post() ( which keeps [ and ] ), core do_shortcode runs any shortcode
+				// an unauthenticated visitor writes into the crafted URL. Percent-encode [ and ] inside
+				// each generated href so no shortcode can form in the pagination output. See the Post
+				// Grid pagination content-injection report.
+				$links = array_map( array( $this, 'encode_pagination_link_brackets' ), $links );
 
 				return wp_kses_post( implode( PHP_EOL, $links ) );
 			}
 
 			return '';
+		}
+
+		/**
+		 * Percent-encode square brackets inside a pagination link's href attribute.
+		 *
+		 * Scoped to the href value only so that square brackets in the prev/next display
+		 * text are left untouched. Removing raw [ and ] from the href prevents core
+		 * do_shortcode from parsing attacker-supplied shortcodes out of the pagination
+		 * markup ( which is returned into the_content and re-parsed for shortcodes ).
+		 *
+		 * @param string $link A single pagination link markup string from paginate_links().
+		 * @since x.x.x
+		 * @return string The link with [ and ] percent-encoded inside its href value.
+		 */
+		public function encode_pagination_link_brackets( $link ) {
+			if ( ! is_string( $link ) ) {
+				return $link;
+			}
+
+			$encoded = preg_replace_callback(
+				'/(href=(["\']))(.*?)(\2)/',
+				static function ( $matches ) {
+					return $matches[1] . str_replace( array( '[', ']' ), array( '%5B', '%5D' ), $matches[3] ) . $matches[4];
+				},
+				$link
+			);
+
+			// preg_replace_callback() returns null only on a PCRE error; fall back to the
+			// original link so the method always returns a string.
+			return null === $encoded ? $link : $encoded;
 		}
 
 		/**

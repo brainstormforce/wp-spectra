@@ -1236,7 +1236,7 @@ if ( ! class_exists( 'Spectra_Image_Gallery' ) ) {
 				'feedPagination' => ( isset( $attributes['feedPagination'] ) ) ? sanitize_text_field( $attributes['feedPagination'] ) : false,
 				'gridPages'      => ( isset( $attributes['gridPages'] ) ) ? sanitize_text_field( $attributes['gridPages'] ) : 1,
 				'gridPageNumber' => ( isset( $attributes['gridPageNumber'] ) ) ? sanitize_text_field( $attributes['gridPageNumber'] ) : 1,
-				'paginateLimit'  => ( isset( $attributes['paginateLimit'] ) ) ? sanitize_text_field( $attributes['paginateLimit'] ) : 9,
+				'paginateLimit'  => ( isset( $attributes['paginateLimit'] ) ) ? absint( $attributes['paginateLimit'] ) : 9,
 			);
 		}
 
@@ -1455,8 +1455,18 @@ if ( ! class_exists( 'Spectra_Image_Gallery' ) ) {
 			switch ( $fetchType ) {
 				case 'paginated':
 					if ( isset( $attributes['mediaGallery'] ) && isset( $attributes['feedPagination'] ) && isset( $attributes['gridPages'] ) && isset( $attributes['gridPageNumber'] ) && isset( $attributes['paginateLimit'] ) && $attributes['feedPagination'] && $attributes['mediaGallery'] ) {
-						$mediaIndex = ( $attributes['gridPageNumber'] - 1 ) * $attributes['paginateLimit'];
-						for ( $i = 0; $i < $attributes['paginateLimit']; $i++ ) {
+						// paginateLimit and the page number both come from the AJAX request and these
+						// pagination actions are open to logged-out visitors, so an attacker could set
+						// paginateLimit huge and spin a PHP worker until max_execution_time (a DoS). A
+						// page can never hold more images than the gallery contains, so bound the loop
+						// to the available images. The page number must be at least 1: a page of 0 or
+						// less makes $mediaIndex negative, which would defeat the bound below.
+						$paginate_limit = absint( $attributes['paginateLimit'] );
+						$page_number    = max( 1, absint( $attributes['gridPageNumber'] ) );
+						$mediaIndex     = ( $page_number - 1 ) * $paginate_limit;
+						$gallery_size   = is_array( $attributes['mediaGallery'] ) ? count( $attributes['mediaGallery'] ) : 0;
+						$page_limit     = min( $paginate_limit, max( 0, $gallery_size - $mediaIndex ) );
+						for ( $i = 0; $i < $page_limit; $i++ ) {
 							if ( array_key_exists( $mediaIndex + $i, $attributes['mediaGallery'] ) ) {
 								array_push( $mediaRequired, $attributes['mediaGallery'][ $mediaIndex + $i ] );
 							}

@@ -5,7 +5,7 @@ Tags: gutenberg, blocks, gutenberg blocks, editor, block
 Requires at least: 5.6
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 2.20.10
+Stable tag: 2.20.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -123,6 +123,10 @@ Our external packages use [Rating Star Component](https://github.com/n49/react-s
 == Changelog ==
 
 Spectra Legacy receives maintenance updates only: security fixes, WordPress and PHP compatibility, and critical bug fixes. New features ship in Spectra Blocks.
+
+= 2.20.11 - Tuesday, 29th December 2026 =
+* Fix: This update addressed multiple security bugs. Props to Patchstack for reporting them responsibly to our team. Please make sure you are using the latest version on your website.
+* Fix: Posts with a manual excerpt now load correctly when another plugin also filters the excerpt.
 
 = 2.20.10 - Wednesday, 23rd December 2026 =
 * Fix: This update addressed multiple security bugs. Props to Patchstack for reporting them responsibly to our team. Please make sure you are using the latest version on your website.
