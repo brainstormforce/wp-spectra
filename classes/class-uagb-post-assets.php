@@ -695,7 +695,8 @@ class UAGB_Post_Assets {
 			// Don't delete file name meta - keeps file referenced in DB
 			// Regeneration triggered by _uag_page_assets deletion (line 705).
 
-			if ( empty( $css_file_path ) || ! file_exists( $css_file_path ) ) {
+			$css_is_empty = isset( $page_assets['css'] ) && '' === $page_assets['css'];
+			if ( ! $css_is_empty && ( empty( $css_file_path ) || ! file_exists( $css_file_path ) ) ) {
 				return true;
 			}
 
